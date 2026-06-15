@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chronicle — Capture Your Stories Anywhere, Anytime</title>
+  <!-- Google Fonts: Outfit (Sans-Serif for UI) & Lora (Serif for Writing/Reading) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <!-- Ambient background canvas for flying dots -->
+  <canvas id="ambient-particles"></canvas>
+
+  <div class="app-container">
+    <!-- Mobile Header -->
+    <header class="mobile-nav">
+      <button id="mobile-menu-toggle" aria-label="Toggle Menu">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="brand-text">Chronicle</div>
+      <button id="mobile-new-story" class="btn-primary-circle" aria-label="Write New Story">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      </button>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar" id="app-sidebar">
+      <div class="sidebar-brand">
+        <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+        </svg>
+        <span class="brand-name">Chronicle</span>
+      </div>
+
+      <nav class="sidebar-menu">
+        <button class="nav-item active" data-view="library">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+          <span>Library</span>
+        </button>
+        <button class="nav-item" id="sidebar-new-story-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+          <span>Write Story</span>
+        </button>
+        <button class="nav-item" data-view="dashboard">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+          <span>Heatmap & Stats</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="theme-toggle-btn" class="sidebar-btn" title="Toggle Light/Dark Theme">
+          <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+          <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          <span>Theme</span>
+        </button>
+        <button id="backup-btn" class="sidebar-btn" title="Export or Import Backup">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 16 12 12 8 16"></polyline><line x1="12" y1="12" x2="12" y2="21"></line><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"></path><polyline points="16 16 12 12 8 16"></polyline></svg>
+          <span>Portability</span>
+        </button>
+        <div class="connection-status">
+          <div class="status-dot online" id="status-dot"></div>
+          <span id="status-text">Network Offline</span>
+        </div>
+        <div class="creator-credits">
+          Created by <span>kanduriavinash</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="app-content">
+
+      <!-- ================= VIEW: LIBRARY ================= -->
+      <section id="view-library" class="content-view active">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title">Story Library</h1>
+            <p class="view-subtitle">Browse, search, and relive your past writings.</p>
+          </div>
+          <button id="new-story-btn" class="btn-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Write Something New
+          </button>
+        </div>
+
+        <!-- Toolbar: Search and Filter -->
+        <div class="library-toolbar">
+          <div class="search-box">
+            <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="library-search" placeholder="Search stories by title, content, or tags...">
+          </div>
+          <div class="tag-filters-wrapper">
+            <span class="tag-filter-label">Filter by Tag:</span>
+            <div class="tag-filters" id="tag-filters-container">
+              <button class="tag-filter-pill active" data-tag="all">All</button>
+              <!-- Dynamic tags will be populated here -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Story Timeline -->
+        <div class="story-timeline" id="story-timeline-container">
+          <!-- Dynamic timeline groups (Today, Yesterday, Last Week, etc.) will go here -->
+          <div class="timeline-empty-state" id="timeline-empty-state">
+            <div class="empty-icon-wrap">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            </div>
+            <h3>Your Story Library is Empty</h3>
+            <p>Every story starts with a single sentence. Unleash your creativity today.</p>
+            <button id="empty-state-write-btn" class="btn-primary">Create Your First Story</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW: EDITOR ================= -->
+      <section id="view-editor" class="content-view">
+        <div class="editor-header">
+          <button id="editor-back-btn" class="btn-secondary btn-icon-only" title="Go back to Library">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          </button>
+          <div class="autosave-container">
+            <span class="autosave-badge" id="autosave-badge">
+              <span class="badge-dot"></span>
+              <span class="badge-text">Saved</span>
+            </span>
+          </div>
+          <div class="editor-header-actions">
+            <button id="editor-read-btn" class="btn-secondary" title="Read this story in Immersive Mode">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+              <span>Read Mode</span>
+            </button>
+            <button id="editor-done-btn" class="btn-primary">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>Save & Close</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="editor-scroller">
+          <div class="editor-sheet">
+            <!-- Title Field -->
+            <input type="text" id="editor-title" placeholder="Untitled Story" class="editor-title-input">
+            
+            <!-- Tags Field -->
+            <div class="editor-tags-field">
+              <div class="editor-tags-list" id="editor-tags-list">
+                <!-- Story tags will display here -->
+              </div>
+              <input type="text" id="editor-tag-input" placeholder="+ Add tag (Press Enter)" class="editor-tag-input">
+            </div>
+
+            <!-- Formatting Toolbar -->
+            <div class="editor-toolbar">
+              <div class="toolbar-group">
+                <button class="toolbar-btn" data-command="bold" title="Bold (Ctrl+B)">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 4h8a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"></path><path d="M6 12h9a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"></path></svg>
+                </button>
+                <button class="toolbar-btn" data-command="italic" title="Italic (Ctrl+I)">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="4" x2="10" y2="4"></line><line x1="14" y1="20" x2="5" y2="20"></line><line x1="15" y1="4" x2="9" y2="20"></line></svg>
+                </button>
+                <button class="toolbar-btn" data-command="underline" title="Underline (Ctrl+U)">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 3v7a6 6 0 0 0 6 6 6 6 0 0 0 6-6V3"></path><line x1="4" y1="21" x2="20" y2="21"></line></svg>
+                </button>
+              </div>
+
+              <div class="toolbar-divider"></div>
+
+              <div class="toolbar-group">
+                <button class="toolbar-btn" data-command="formatBlock" data-val="h1" title="Heading 1">
+                  <strong>H1</strong>
+                </button>
+                <button class="toolbar-btn" data-command="formatBlock" data-val="h2" title="Heading 2">
+                  <strong>H2</strong>
+                </button>
+                <button class="toolbar-btn" data-command="formatBlock" data-val="blockquote" title="Quote Block">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                </button>
+                <button class="toolbar-btn" data-command="insertUnorderedList" title="Bullet Points">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                </button>
+              </div>
+
+              <div class="toolbar-divider"></div>
+
+              <div class="toolbar-group">
+                <!-- Voice Writing Toggle -->
+                <button class="toolbar-btn" id="voice-write-btn" title="Start Voice Writing (Speech-to-Text)">
+                  <svg class="mic-off-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v1a7 7 0 0 1-14 0v-1"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                  <svg class="mic-on-icon hide" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"></path><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"></path></svg>
+                </button>
+                <!-- Prompts Generator -->
+                <button class="toolbar-btn" id="prompts-trigger-btn" title="Get Creative Writing Prompts">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                </button>
+                <!-- Focus Soundscapes -->
+                <button class="toolbar-btn" id="soundscape-trigger-btn" title="Focus Soundscapes (Ambient Sounds)">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                </button>
+                <!-- Session Writing Goals -->
+                <button class="toolbar-btn" id="goals-trigger-btn" title="Set Writing Goals">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Active Prompt Banner (Hidden by default) -->
+            <div id="active-prompt-banner" class="active-prompt-banner hide">
+              <span class="prompt-badge">Inspiration:</span>
+              <p class="prompt-text" id="active-prompt-text"></p>
+              <button id="close-prompt-banner-btn" class="close-banner-btn" title="Dismiss Prompt">&times;</button>
+            </div>
+
+            <!-- Rich Text Editor Container -->
+            <div contenteditable="true" id="editor-body" class="editor-content" data-placeholder="Let your story flow here..."></div>
+          </div>
+        </div>
+
+        <!-- Editor Status bar -->
+        <footer class="editor-footer">
+          <div class="footer-stats">
+            <span id="editor-word-count">0 words</span>
+            <span class="stats-sep">•</span>
+            <span id="editor-char-count">0 characters</span>
+            <span class="stats-sep">•</span>
+            <span id="editor-reading-time">1 min read</span>
+          </div>
+
+          <!-- Active Goal Progress Circle Widget -->
+          <div class="goal-widget hide" id="editor-goal-widget" title="Current Writing Session Goal">
+            <div class="goal-progress-ring">
+              <svg width="32" height="32" class="ring-svg">
+                <circle class="ring-bg" cx="16" cy="16" r="12"></circle>
+                <circle class="ring-fg" id="editor-goal-ring" cx="16" cy="16" r="12"></circle>
+              </svg>
+              <span id="editor-goal-percent" class="goal-percent">0%</span>
+            </div>
+            <span id="editor-goal-summary" class="goal-text">0/500 words</span>
+            <button id="cancel-goal-btn" class="cancel-goal-btn" title="Cancel Goal">&times;</button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- ================= VIEW: DASHBOARD ================= -->
+      <section id="view-dashboard" class="content-view">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title">Heatmap & Statistics</h1>
+            <p class="view-subtitle">Track your daily writing progress, consistency, and patterns over the year.</p>
+          </div>
+        </div>
+
+        <!-- Stats Overview Cards Grid -->
+        <div class="stats-grid">
+          <div class="stats-card">
+            <div class="stats-card-icon count-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            </div>
+            <div class="stats-card-data">
+              <span class="stats-num" id="stat-total-stories">0</span>
+              <span class="stats-label">Total Stories</span>
+            </div>
+          </div>
+          
+          <div class="stats-card">
+            <div class="stats-card-icon words-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
+            </div>
+            <div class="stats-card-data">
+              <span class="stats-num" id="stat-total-words">0</span>
+              <span class="stats-label">Total Words Written</span>
+            </div>
+          </div>
+
+          <div class="stats-card">
+            <div class="stats-card-icon streak-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+            </div>
+            <div class="stats-card-data">
+              <span class="stats-num" id="stat-current-streak">0 days</span>
+              <span class="stats-label">Current Streak</span>
+            </div>
+          </div>
+
+          <div class="stats-card">
+            <div class="stats-card-icon record-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            </div>
+            <div class="stats-card-data">
+              <span class="stats-num" id="stat-longest-streak">0 days</span>
+              <span class="stats-label">Longest Streak</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Heatmap Section -->
+        <div class="heatmap-section-wrapper">
+          <div class="section-title-wrap">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            <h3>Writing Contribution Board</h3>
+          </div>
+          
+          <div class="heatmap-card">
+            <!-- Heatmap labels and container -->
+            <div class="heatmap-container-outer">
+              <div class="heatmap-months-labels" id="heatmap-months-row">
+                <!-- Dynamically populated month names -->
+              </div>
+              <div class="heatmap-grid-layout">
+                <div class="heatmap-days-labels">
+                  <span>Mon</span>
+                  <span>Wed</span>
+                  <span>Fri</span>
+                </div>
+                <div class="heatmap-grid" id="heatmap-grid-svg-container">
+                  <!-- SVG representation of Heatmap Grid goes here -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Heatmap Legend -->
+            <div class="heatmap-legend">
+              <span>Less</span>
+              <div class="legend-box level-0"></div>
+              <div class="legend-box level-1"></div>
+              <div class="legend-box level-2"></div>
+              <div class="legend-box level-3"></div>
+              <div class="legend-box level-4"></div>
+              <span>More (Words)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Writing Habits analysis -->
+        <div class="dashboard-details-row">
+          <div class="dashboard-panel">
+            <h4>Writing Consistency</h4>
+            <ul class="stats-list">
+              <li>
+                <span class="list-label">Average Words per Story:</span>
+                <span class="list-val" id="stat-avg-words">0</span>
+              </li>
+              <li>
+                <span class="list-label">Most Active Writing Day:</span>
+                <span class="list-val" id="stat-active-day">—</span>
+              </li>
+              <li>
+                <span class="list-label">Total Completed Session Goals:</span>
+                <span class="list-val" id="stat-goals-completed">0</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="dashboard-panel">
+            <h4>Story Tag Breakdown</h4>
+            <div class="tags-chart" id="tags-chart-container">
+              <div class="empty-stats-text">Write stories with tags to see your category breakdown.</div>
+              <!-- Dynamically populated tags with percentage bars -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW: IMMERSIVE READER ================= -->
+      <section id="view-reader" class="content-view-reader">
+        <!-- Floating Reader Header -->
+        <div class="reader-floating-header">
+          <button id="reader-close-btn" class="reader-btn" title="Exit Reading Mode">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            <span>Exit Reading</span>
+          </button>
+          
+          <div class="reader-brand">Chronicle Reader</div>
+          
+          <div class="reader-controls">
+            <!-- Font Size -->
+            <button id="reader-font-dec-btn" class="reader-btn" title="Decrease Font Size">A-</button>
+            <button id="reader-font-inc-btn" class="reader-btn" title="Increase Font Size">A+</button>
+            
+            <div class="reader-separator"></div>
+            
+            <!-- Auto Scroll Toggle -->
+            <button id="reader-scroll-btn" class="reader-btn" title="Toggle Auto-Scroll">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="8 17 12 21 16 17"></polyline><polyline points="8 7 12 3 16 7"></polyline><line x1="12" y1="3" x2="12" y2="21"></line></svg>
+              <span id="scroll-btn-text">Auto Scroll</span>
+            </button>
+            
+            <!-- Auto Scroll Speed -->
+            <select id="reader-scroll-speed" class="reader-select" title="Auto-Scroll Speed">
+              <option value="1">Slow</option>
+              <option value="2" selected>Medium</option>
+              <option value="4">Fast</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="reader-scroller" id="reader-scroller">
+          <article class="reader-article">
+            <header class="reader-article-header">
+              <h1 id="reader-title" class="reader-article-title">Story Title</h1>
+              <div class="reader-article-meta">
+                <span id="reader-date">June 15, 2026</span>
+                <span class="meta-dot">•</span>
+                <span id="reader-wordcount">342 words</span>
+                <span class="meta-dot">•</span>
+                <span id="reader-readtime">2 min read</span>
+              </div>
+              <div class="reader-tags" id="reader-tags-container">
+                <!-- Tags populated dynamically -->
+              </div>
+            </header>
+            
+            <!-- Main Story Content goes here -->
+            <div id="reader-body" class="reader-body-content"></div>
+            
+            <div class="reader-article-footer">
+              <span class="fin-mark">❦</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= MODALS & POP-UPS ================= -->
+
+  <!-- Modal: Focus Soundscapes -->
+  <div class="modal-overlay" id="modal-soundscape">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Focus Soundscapes</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">Procedurally synthesize soothing ambient audio to mask distractions and aid writing flow.</p>
+        
+        <div class="soundscape-control-row">
+          <div class="sound-info">
+            <span class="sound-name">Gentle Rain</span>
+            <span class="sound-desc">Soft drops falling on leaves</span>
+          </div>
+          <div class="sound-actions">
+            <button class="btn-play-sound" data-sound="rain">Play</button>
+            <input type="range" class="sound-vol-slider" id="vol-rain" min="0" max="1" step="0.05" value="0.5">
+          </div>
+        </div>
+
+        <div class="soundscape-control-row">
+          <div class="sound-info">
+            <span class="sound-name">Campfire Crackle</span>
+            <span class="sound-desc">Soothing hearth wood burning</span>
+          </div>
+          <div class="sound-actions">
+            <button class="btn-play-sound" data-sound="campfire">Play</button>
+            <input type="range" class="sound-vol-slider" id="vol-campfire" min="0" max="1" step="0.05" value="0.4">
+          </div>
+        </div>
+
+        <div class="soundscape-control-row">
+          <div class="sound-info">
+            <span class="sound-name">Deep Focus Brown Noise</span>
+            <span class="sound-desc">Low-frequency cosmic rumble</span>
+          </div>
+          <div class="sound-actions">
+            <button class="btn-play-sound" data-sound="brownnoise">Play</button>
+            <input type="range" class="sound-vol-slider" id="vol-brownnoise" min="0" max="1" step="0.05" value="0.3">
+          </div>
+        </div>
+
+        <div class="soundscape-master-bar">
+          <label for="master-volume">Master Volume</label>
+          <input type="range" id="master-volume" min="0" max="1" step="0.05" value="0.8">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary modal-close-action">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Session Goals -->
+  <div class="modal-overlay" id="modal-goals">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Set Session Writing Goal</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">Set a writing target for this writing session. The progress ring in the footer will fill up as you type.</p>
+        
+        <div class="goal-type-tabs">
+          <button class="goal-tab active" data-type="words">Word Target</button>
+          <button class="goal-tab" data-type="time">Timer Target</button>
+        </div>
+
+        <div class="goal-tab-content active" id="goal-content-words">
+          <label class="form-label" for="goal-word-input">Word Count Target:</label>
+          <div class="preset-buttons">
+            <button class="btn-preset" data-val="100">100 words</button>
+            <button class="btn-preset active" data-val="300">300 words</button>
+            <button class="btn-preset" data-val="500">500 words</button>
+            <button class="btn-preset" data-val="1000">1000 words</button>
+          </div>
+          <input type="number" id="goal-word-input" class="form-input" min="10" max="50000" value="300">
+        </div>
+
+        <div class="goal-tab-content" id="goal-content-time">
+          <label class="form-label" for="goal-time-input">Time Duration (Minutes):</label>
+          <div class="preset-buttons">
+            <button class="btn-preset" data-val="5">5 mins</button>
+            <button class="btn-preset" data-val="15">15 mins</button>
+            <button class="btn-preset" data-val="25">25 mins</button>
+            <button class="btn-preset" data-val="60">1 hour</button>
+          </div>
+          <input type="number" id="goal-time-input" class="form-input" min="1" max="480" value="15">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary modal-close-action">Cancel</button>
+        <button id="set-goal-btn" class="btn-primary">Set Active Goal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Creative Prompts -->
+  <div class="modal-overlay" id="modal-prompts">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Creative Story Starters</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">Unchain your imagination. Select a writing prompt category or roll a random spark of inspiration.</p>
+        
+        <div class="prompt-category-select">
+          <select id="prompt-genre-select" class="form-input">
+            <option value="random">All Genres / Random</option>
+            <option value="sci-fi">Science Fiction & Space</option>
+            <option value="fantasy">Fantasy & Magic</option>
+            <option value="mystery">Mystery & Thriller</option>
+            <option value="drama">Journal & Realistic Fiction</option>
+          </select>
+          <button id="roll-prompt-btn" class="btn-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+            Generate Spark
+          </button>
+        </div>
+
+        <div class="prompt-display-card">
+          <div class="spark-quote-icon">“</div>
+          <p id="prompt-modal-display">Select a genre and roll for a prompt. It will be loaded here for you to adopt!</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary modal-close-action">Close</button>
+        <button id="use-prompt-btn" class="btn-primary" disabled>Insert Prompt as Headline</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Portability (Backup Export/Import) -->
+  <div class="modal-overlay" id="modal-backup">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Data Backup & Portability</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">Download all your stories to move them between devices, or restore a backup. Everything is stored locally on your server.</p>
+        
+        <div class="backup-section">
+          <h4>Export Your Writings</h4>
+          <p>Export all stories as a single database file, or download individual text backups.</p>
+          <div class="backup-buttons-row">
+            <button id="export-json-btn" class="btn-primary">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Export JSON Backup
+            </button>
+          </div>
+        </div>
+
+        <div class="backup-divider"></div>
+
+        <div class="backup-section">
+          <h4>Import Database Backup</h4>
+          <p class="warning-text">⚠️ Warning: Importing a backup file will overwrite your current story database.</p>
+          
+          <div class="import-file-field">
+            <input type="file" id="import-json-file" accept=".json" class="hide">
+            <button id="trigger-import-btn" class="btn-secondary">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              Choose Backup JSON File
+            </button>
+            <span id="import-filename-label" class="filename-label">No file selected</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary modal-close-action">Close</button>
+        <button id="submit-import-btn" class="btn-danger" disabled>Confirm Import & Overwrite</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dynamic scripts imports -->
+  <script src="js/particles.js" type="module"></script>
+  <script src="js/api.js" type="module"></script>
+  <script src="js/soundscapes.js" type="module"></script>
+  <script src="js/editor.js" type="module"></script>
+  <script src="js/library.js" type="module"></script>
+  <script src="js/dashboard.js" type="module"></script>
+  <script src="js/app.js" type="module"></script>
+</body>
+</html>
