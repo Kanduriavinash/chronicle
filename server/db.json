@@ -1,3 +1,16 @@
 {
-  "stories": []
+  "stories": [
+    {
+      "id": "story_1781524612418_s6sboh32c",
+      "title": "Untitled Story",
+      "content": "",
+      "plainText": "",
+      "tags": [],
+      "wordCount": 0,
+      "readingTime": 1,
+      "goal": null,
+      "createdAt": "2026-06-15T11:56:52.418Z",
+      "updatedAt": "2026-06-15T11:56:58.138Z"
+    }
+  ]
 }

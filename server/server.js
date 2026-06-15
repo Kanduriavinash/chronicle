@@ -79,17 +79,13 @@ app.get('/api/stories/:id', (req, res) => {
 // Create a new story
 app.post('/api/stories', (req, res) => {
   const { title, content, plainText, tags, wordCount, readingTime, goal, createdAt } = req.body;
-  
-  if (!title) {
-    return res.status(400).json({ error: 'Title is required' });
-  }
 
   const db = readDB();
   const timestamp = createdAt || new Date().toISOString();
   
   const newStory = {
     id: 'story_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
-    title,
+    title: title !== undefined ? title : '',
     content: content || '',
     plainText: plainText || '',
     tags: tags || [],
