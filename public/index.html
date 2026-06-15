@@ -49,6 +49,10 @@
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
           <span>Heatmap & Stats</span>
         </button>
+        <button class="nav-item" data-view="about">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle><circle cx="5" cy="12" r="1.5"></circle></svg>
+          <span>More</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -359,6 +363,61 @@
             <div class="tags-chart" id="tags-chart-container">
               <div class="empty-stats-text">Write stories with tags to see your category breakdown.</div>
               <!-- Dynamically populated tags with percentage bars -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW: ABOUT & GUIDE ================= -->
+      <section id="view-about" class="content-view">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title">More Info & Guide</h1>
+            <p class="view-subtitle">Why we chose the name "Chronicle" and how to utilize the writing tools.</p>
+          </div>
+        </div>
+
+        <div class="about-container">
+          <div class="about-card">
+            <h3>Why the name "Chronicle"?</h3>
+            <p>A <strong>chronicle</strong> is a written record of events in the exact order in which they occurred. We chose this name because this website is designed to be a living, chronological archive of your creative voice. By sorting your drafts automatically into relative timeframes (<em>Today, Yesterday, This Week, Last Week, This Month, Older</em>) and visualizing your progress on a 365-day contributions heatmap, Chronicle acts as a permanent record of your personal writing journey.</p>
+          </div>
+
+          <div class="guide-grid">
+            <div class="guide-card">
+              <div class="guide-card-icon">📖</div>
+              <h4>Immersive Editor</h4>
+              <p>Chronicle features a clean, distraction-free sheet styled in <em>Lora Serif</em>. Select text to apply formatting. Your work is <strong>automatically saved</strong> to the server 2.5 seconds after you stop typing, so you never have to worry about losing your thoughts.</p>
+            </div>
+
+            <div class="guide-card">
+              <div class="guide-card-icon">🎙️</div>
+              <h4>Voice Writing (Speech-to-Text)</h4>
+              <p>If you prefer speaking your stories on the go, click the microphone button in the editor toolbar. Allow microphone permissions, and speak. Your voice will be transcribed directly at your typing cursor in real-time.</p>
+            </div>
+
+            <div class="guide-card">
+              <div class="guide-card-icon">🎵</div>
+              <h4>Focus Soundscapes</h4>
+              <p>Mask background noises using our built-in audio synthesizer. Click the music note to play procedurally generated ambient tracks (<em>Gentle Rain, Hearth Fire, Cosmic Brown Noise</em>) generated directly by your browser's audio nodes.</p>
+            </div>
+
+            <div class="guide-card">
+              <div class="guide-card-icon">🎯</div>
+              <h4>Session Writing Goals</h4>
+              <p>Set session targets by clicking the target ring. Choose a word target (e.g. 300 words) or a timer (e.g. 15 minutes). A glowing circular progress ring in the editor footer will fill up as you write, flashing and playing a chime when achieved.</p>
+            </div>
+
+            <div class="guide-card">
+              <div class="guide-card-icon">💡</div>
+              <h4>Creative Prompts Spark</h4>
+              <p>Click the star sparkles button to roll random story starters from Sci-Fi, Fantasy, Mystery, or Realistic Drama genres to instantly shatter writer's block and get inspired.</p>
+            </div>
+
+            <div class="guide-card">
+              <div class="guide-card-icon">📦</div>
+              <h4>Data Portability</h4>
+              <p>You own your stories. Open the Portability tab in the sidebar footer to download a full JSON backup file containing all your writing. You can import this backup file on any other device running the Chronicle platform to sync your database instantly.</p>
             </div>
           </div>
         </div>

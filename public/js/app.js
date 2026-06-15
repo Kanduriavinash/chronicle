@@ -14,7 +14,8 @@ let isServerOnline = false;
 const Views = {
   library: document.getElementById('view-library'),
   editor: document.getElementById('view-editor'),
-  dashboard: document.getElementById('view-dashboard')
+  dashboard: document.getElementById('view-dashboard'),
+  about: document.getElementById('view-about')
 };
 
 // Initialize App
